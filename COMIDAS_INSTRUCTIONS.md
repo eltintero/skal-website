@@ -51,6 +51,7 @@ https://script.google.com/macros/s/AKfycbzBkUBFLg3y_faTZGcoQ1qyZQIKY5hB0KLWQ6TQh
 | `tipo_asistencia` | radio | `"individual"` or `"con_invitado"` |
 | `nombre` | text | Required |
 | `email` | email | Required |
+| `fecha_nacimiento` | date | Required for the December 2026 event |
 | `telefono` | tel | Required |
 | `nombre_invitado` | text | Required when guest selected |
 | `email_invitado` | email | Required when guest selected |
