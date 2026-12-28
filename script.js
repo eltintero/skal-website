@@ -98,11 +98,79 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     initRsvpForm();
+    initContactForm();
 
     console.log('Skål International Mujeres Puerto Morelos - Website loaded');
 });
 
-const RSVP_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBkUBFLg3y_faTZGcoQ1qyZQIKY5hB0KLWQ6TQhrfkk4xSxfQbeZcRG5Ps2usnrNs/exec';
+const FORMS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBkUBFLg3y_faTZGcoQ1qyZQIKY5hB0KLWQ6TQhrfkk4xSxfQbeZcRG5Ps2usnrNs/exec';
+
+const TURNSTILE_SITE_KEY = '0x4AAAAAAHGQ76PLPlurJmZM';
+
+// Adds the Cloudflare check above the form's submit button. Returns a reset function.
+function addTurnstile(form) {
+    const box = document.createElement('div');
+    box.style.marginBottom = '20px';
+    form.querySelector('button[type="submit"]').before(box);
+    let widget;
+    const render = () => {
+        widget = window.turnstile.render(box, { sitekey: TURNSTILE_SITE_KEY, language: 'es', size: 'flexible' });
+    };
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.onload = render;
+    document.head.appendChild(script);
+    return () => { if (widget !== undefined) window.turnstile.reset(widget); };
+}
+
+// Sends the form to the Google script, which checks Turnstile and saves to the sheet.
+function sendForm(form, formulario) {
+    const data = new URLSearchParams(new FormData(form));
+    if (!data.get('cf-turnstile-response')) return Promise.reject(new Error('captcha'));
+    data.set('formulario', formulario);
+    return fetch(FORMS_SCRIPT_URL, { method: 'POST', body: data })
+        .then(response => response.json())
+        .then(result => { if (!result.ok) throw new Error('rejected'); });
+}
+
+function errorText(error) {
+    return error.message === 'captcha'
+        ? 'Completa la verificación de seguridad y vuelve a enviar.'
+        : 'Hubo un error. Por favor intenta de nuevo o contáctanos directamente.';
+}
+
+function initContactForm() {
+    const form = document.getElementById('contact-form');
+    if (!form) return;
+
+    const resetTurnstile = addTurnstile(form);
+    const message = document.getElementById('form-message');
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        const label = button.textContent;
+        button.textContent = 'Enviando...';
+        button.disabled = true;
+
+        sendForm(form, 'contacto')
+            .then(() => {
+                message.style.color = '#27ae60';
+                message.textContent = '¡Gracias! Recibimos tu mensaje.';
+                form.reset();
+            })
+            .catch(error => {
+                message.style.color = '#e74c3c';
+                message.textContent = errorText(error);
+            })
+            .finally(() => {
+                message.style.display = 'block';
+                resetTurnstile();
+                button.textContent = label;
+                button.disabled = false;
+            });
+    });
+}
 
 function isEventPast(eventDate) {
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Cancun' }).format(new Date());
@@ -131,6 +199,7 @@ function initRsvpForm() {
         return;
     }
 
+    const resetTurnstile = addTurnstile(form);
     const tipoAsistencia = document.querySelectorAll('input[name="tipo_asistencia"]');
     const guestFields = document.getElementById('guest-fields');
     const guestInputs = guestFields ? guestFields.querySelectorAll('input') : [];
@@ -164,13 +233,7 @@ function initRsvpForm() {
         submitBtn.textContent = 'Enviando...';
         submitBtn.disabled = true;
 
-        const formData = new FormData(form);
-        const params = new URLSearchParams(formData).toString();
-
-        fetch(`${RSVP_SCRIPT_URL}?${params}`, {
-            method: 'GET',
-            mode: 'no-cors'
-        })
+        sendForm(form, 'rsvp')
         .then(() => {
             formMessage.style.display = 'block';
             formMessage.style.color = '#27ae60';
@@ -179,12 +242,13 @@ function initRsvpForm() {
             guestFields.classList.remove('visible');
             guestInputs.forEach(input => input.required = false);
         })
-        .catch(() => {
+        .catch(error => {
             formMessage.style.display = 'block';
             formMessage.style.color = '#e74c3c';
-            formMessage.textContent = 'Hubo un error. Por favor intenta de nuevo o contáctanos directamente.';
+            formMessage.textContent = errorText(error);
         })
         .finally(() => {
+            resetTurnstile();
             submitBtn.textContent = originalText;
             submitBtn.disabled = false;
         });

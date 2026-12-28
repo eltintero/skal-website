@@ -9,7 +9,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
     <header class="main-header">
@@ -73,7 +72,7 @@
 
                     <div class="contact-form">
                         <h3 style="color: var(--dark-blue); margin-bottom: 25px;">Envíanos un Mensaje</h3>
-                        <form action="https://formspree.io/f/xbdoyzep" method="POST">
+                        <form id="contact-form" method="POST">
                             <div class="form-group">
                                 <label for="nombre">Nombre Completo</label>
                                 <input type="text" id="nombre" name="nombre" required placeholder="Tu nombre">
@@ -94,9 +93,9 @@
                                 <label for="mensaje">Mensaje</label>
                                 <textarea id="mensaje" name="mensaje" required placeholder="Escribe tu mensaje aquí..."></textarea>
                             </div>
-                            <div class="cf-turnstile" data-sitekey="0x4AAAAAAHGQ76PLPlurJmZM" data-language="es" data-size="flexible" style="margin-bottom: 20px;"></div>
                             <button type="submit" class="btn btn-primary" style="width: 100%;">Enviar Mensaje</button>
                         </form>
+                        <p id="form-message" role="status" style="text-align: center; margin-top: 20px; display: none;"></p>
                     </div>
                 </div>
             </div>
@@ -153,6 +152,6 @@
         </div>
     </footer>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=2"></script>
 </body>
 </html>
