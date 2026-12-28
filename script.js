@@ -50,16 +50,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // Form submission handling
-    const contactForm = document.querySelector('.contact-form form');
-    if (contactForm) {
-        contactForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            alert('Gracias por tu mensaje. Nos pondremos en contacto contigo pronto.');
-            contactForm.reset();
-        });
-    }
-
     // Intersection Observer for animations
     const observerOptions = {
         threshold: 0.1,
